@@ -1,20 +1,19 @@
 <!doctype html>
 <html lang="bg"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Varna Night and Day</title>
+<title>Varna Day and Night</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css"></head>
 <body>
-<div class="demo">Демо: примерни събития</div>
-<header><h1>Varna <span class="sun">Day</span> &amp; <span class="moon">Night</span></h1>
-<div class="dn" id="dn"><button data-dn="all" class="on">Всички</button><button data-dn="day">☀ Ден</button><button data-dn="night">☾ Нощ</button></div></header>
-<nav id="nav"><button data-v="list" class="on">Събития</button><button data-v="foryou">За теб</button><button data-v="map">Карта</button><button data-v="notif">Известия <i id="badge"></i></button><button data-v="profile">Профил</button></nav>
+<div id="top"><span class="demo">Демо: примерни събития</span><button id="bell" data-v="notif" aria-label="Известия">🔔<i id="badge"></i></button></div>
 <main>
-<div id="filters"><input id="q" type="search" placeholder="Търси…">
+<div id="phead"></div>
+<div id="filters" hidden><input id="q" type="search" placeholder="Търси…">
 <select id="cat"></select>
 <select id="per"><option value="all">Всички дати</option><option value="today">Днес</option><option value="week">Тази седмица</option><option value="weekend">Уикенд</option></select>
 <label><input type="checkbox" id="free"> Само безплатни</label></div>
-<section id="v-list"></section>
+<section id="v-home"></section>
+<section id="v-list" hidden></section>
 <section id="v-foryou" hidden></section>
 <section id="v-map" hidden><div id="map"></div></section>
 <section id="v-notif" hidden></section>
@@ -22,6 +21,14 @@
 <section id="v-event" hidden></section>
 </main>
 <footer>Карти: © участници в <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></footer>
+<nav id="nav">
+<button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Начало</button>
+<button data-v="day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Ден</button>
+<button data-v="night"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>Нощ</button>
+<button data-v="foryou"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>За теб</button>
+<button data-v="map"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Карта</button>
+<button data-v="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>Профил</button>
+</nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="events.js"></script><script src="profile.js"></script><script src="notifications.js"></script><script src="app.js"></script>
 </body></html>
