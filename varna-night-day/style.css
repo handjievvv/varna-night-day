@@ -1,0 +1,28 @@
+:root{--bg:#f6f7fb;--fg:#1b1f2a;--card:#fff;--ac:#e08a00;--mut:#5b6272;--bd:#d9dce5}
+body.night{--bg:#10142a;--fg:#eef0f8;--card:#1c2142;--ac:#8fa3ff;--mut:#aab0cc;--bd:#323963}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.4}
+a{color:var(--ac)}
+.demo{background:#c0392b;color:#fff;text-align:center;padding:.3rem;font-weight:700;font-size:.9rem}
+header{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.6rem 1rem}
+h1{margin:0;font-size:1.3rem}.sun{color:var(--ac)}.moon{color:#6b7bd6}
+button,select,input[type=search],input:not([type]),input[type=text]{font:inherit;padding:.55rem .8rem;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg)}
+button{cursor:pointer;min-height:44px}
+button.on,button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+body.night button.on,body.night button.pri{color:#10142a}
+button.danger{border-color:#c0392b;color:#c0392b}
+.dn button{padding:.6rem 1rem;font-weight:700}
+nav{display:flex;overflow-x:auto;gap:.4rem;padding:0 1rem .6rem}
+nav button{white-space:nowrap}
+#badge{font-style:normal;background:#c0392b;color:#fff;border-radius:99px;padding:0 .4rem;font-size:.8rem}
+main{padding:0 1rem 1rem;max-width:760px;margin:auto}
+#filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem;align-items:center}
+#filters input[type=search]{flex:1 1 140px}
+.card{display:flex;gap:.8rem;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.8rem;margin-bottom:.6rem;cursor:pointer}
+.card h3{margin:0 0 .2rem;font-size:1rem}.card p{margin:.1rem 0;color:var(--mut);font-size:.9rem}
+.ico{font-size:1.8rem}.why{color:var(--ac)!important;font-weight:600}.st{color:#c0392b}
+#map{height:65vh;border-radius:14px}#mini{height:200px;border-radius:12px;margin:.8rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}.chips label,#v-profile label{display:block;padding:.4rem .6rem;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+.note{color:var(--mut);font-size:.85rem}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:1rem}

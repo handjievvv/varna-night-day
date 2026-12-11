@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="bg"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Varna Night and Day</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="demo">Демо: примерни събития</div>
+<header><h1>Varna <span class="sun">Day</span> &amp; <span class="moon">Night</span></h1>
+<div class="dn" id="dn"><button data-dn="all" class="on">Всички</button><button data-dn="day">☀ Ден</button><button data-dn="night">☾ Нощ</button></div></header>
+<nav id="nav"><button data-v="list" class="on">Събития</button><button data-v="foryou">За теб</button><button data-v="map">Карта</button><button data-v="notif">Известия <i id="badge"></i></button><button data-v="profile">Профил</button></nav>
+<main>
+<div id="filters"><input id="q" type="search" placeholder="Търси…">
+<select id="cat"></select>
+<select id="per"><option value="all">Всички дати</option><option value="today">Днес</option><option value="week">Тази седмица</option><option value="weekend">Уикенд</option></select>
+<label><input type="checkbox" id="free"> Само безплатни</label></div>
+<section id="v-list"></section>
+<section id="v-foryou" hidden></section>
+<section id="v-map" hidden><div id="map"></div></section>
+<section id="v-notif" hidden></section>
+<section id="v-profile" hidden></section>
+<section id="v-event" hidden></section>
+</main>
+<footer>Карти: © участници в <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="events.js"></script><script src="profile.js"></script><script src="notifications.js"></script><script src="app.js"></script>
+</body></html>
