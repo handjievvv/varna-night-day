@@ -4,6 +4,7 @@ const ST={confirmed:'Потвърдено',changed:'Променено',cancelle
 const F={q:'',cat:'',per:'all',free:false,dn:'all'};
 let ALL=[],map=null,layer=null,mini=null,view='home',step=1,draft=null,lastView='home',evTone='day';
 const fmt=d=>d.toLocaleDateString('bg-BG',{weekday:'short',day:'numeric',month:'long'});
+const fmtDay=d=>d.toLocaleDateString('bg-BG',{day:'numeric',month:'long'});
 
 function filtered(){
   const q=F.q.toLowerCase();
@@ -15,11 +16,14 @@ function filtered(){
     if(view==='night'&&!e.night)return false;
     if(F.per==='today'&&e.daysFromToday!==0)return false;
     if(F.per==='week'&&e.daysFromToday>7)return false;
-    if(F.per==='weekend'&&![0,6].includes(e.start.getDay()))return false;
+    if(F.per==='weekend'&&!e.end&&![0,6].includes(e.start.getDay()))return false;
     return true;
   });
 }
-const when=e=>(e.daysFromToday===0?'Днес':e.daysFromToday===1?'Утре':fmt(e.start))+', '+e.time;
+const when=e=>e.end?'Всеки ден до '+fmtDay(e.end):(e.daysFromToday===0?'Днес':e.daysFromToday===1?'Утре':fmt(e.start))+', '+e.time;
+const isDemo=()=>ALL.some(e=>e.demo);
+const ticketLabel=e=>e.demo?'Билети / резервация':/eventim\./.test(e.ticketUrl)?'Билети в Eventim':/fccvarna\./.test(e.ticketUrl)?'Билети във ФКЦ':e.isFree?'Повече информация':'Билети и информация';
+const dataNote=()=>isDemo()?'Демо: примерни събития':'Събития от официалния календар на Община Варна (visit.varna.bg). Снимките са илюстрации.';
 const seasonLine=()=>{const m=new Date().getMonth();return m<2||m===11?'❄ Зима във Варна':m<5?'🌱 Пролет във Варна':m<8?'☀ Лято във Варна':'🍂 Есен във Варна';};
 function card(e,why){
   return `<article class="card" data-id="${e.id}"><img src="${esc(e.photo)}" alt="" loading="lazy">
@@ -56,7 +60,7 @@ function renderHome(){
   const tile=(k,t,n)=>{const e=nx(n);return `<a class="tile" href="#" data-go="${k}"><img src="${esc(e.photo)}" alt=""><h2>${t}</h2><p>${esc(e.title)}</p><p class="mut">${when(e)}</p></a>`;};
   $('#v-home').innerHTML=`<img class="logo" src="img/logo.png" alt="Varna Day and Night"><p class="tag">Култура, театър, опера, концерти и нощен живот</p><p class="se">${seasonLine()}</p>
   <div class="tiles">${tile('day','През деня',false)}${tile('night','След залез',true)}</div>
-  <div class="row"><button class="pri" data-v="profile">Създай профил за препоръки</button></div><p class="note" style="text-align:center">Демо: примерни събития</p>`;
+  <div class="row"><button class="pri" data-v="profile">Създай профил за препоръки</button></div><p class="note" style="text-align:center">${dataNote()}</p>`;
 }
 function renderForYou(){
   const p=getProfile(),el=$('#v-foryou');
@@ -84,11 +88,12 @@ async function openEvent(id){
   const dir=`https://www.openstreetmap.org/?mlat=${e.lat}&mlon=${e.lng}#map=17/${e.lat}/${e.lng}`;
   $('#v-event').innerHTML=`<div class="eh"><img src="${esc(e.photo)}" alt="${esc(e.title)}"><button id="back" class="fab" aria-label="Назад">←</button></div>
   <div class="eb"><p class="when">${when(e)} · ${CAT[e.category]}</p><h1>${esc(e.title)}</h1>
-  <p class="v1">${ICON[e.category]} ${esc(e.venue)}</p><p class="ven">${ST[e.status]}</p><p class="ab">${esc(e.description)}</p><div id="mini"></div>
+  <p class="v1">${ICON[e.category]} ${esc(e.venue)}</p>${e.status!=='confirmed'?`<p class="st">${ST[e.status]}</p>`:`<p class="ven">✓ ${ST[e.status]}</p>`}<p class="ab">${esc(e.description)}</p><div id="mini"></div>
   <a class="bigbtn" href="${dir}" target="_blank" rel="noopener">Напътствия</a>
-  <div class="row">${e.status!=='cancelled'?`<button data-rem="${e.id}">${rem?'✓ Напомнянето е включено':'Напомни ми'}</button><button data-ics="${e.id}">Добави в календара</button>`:''}
-  ${e.ticketUrl&&e.status!=='cancelled'?`<a class="btn pri" href="${esc(e.ticketUrl)}">Билети / резервация</a>`:''}</div>
-  <p class="note">Демо данни · ${esc(e.source)}, проверено ${esc(e.checkedOn)}</p></div>`;
+  <div class="row">${e.status!=='cancelled'&&!e.end?`<button data-rem="${e.id}">${rem?'✓ В календара ти':'🔔 Напомни ми'}</button>`:''}
+  ${e.ticketUrl&&e.status!=='cancelled'?`<a class="btn pri" href="${esc(e.ticketUrl)}" target="_blank" rel="noopener">${ticketLabel(e)}</a>`:''}</div>
+  ${e.status!=='cancelled'&&!e.end?`<p class="note">Напомнянето отива в календара на телефона: ${(p&&p.remind==='2h')?'2 часа':'1 ден'} по-рано.</p>`:''}
+  <p class="note">${e.demo?'Демо данни':`Източник: ${e.sourceUrl?`<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">${esc(e.source)}</a>`:esc(e.source)}, проверено ${esc(e.checkedOn.split('-').reverse().join('.'))} · Снимката е илюстрация`}</p></div>`;
   show('event');
   if(mini)mini.remove();
   mini=L.map('mini').setView([e.lat,e.lng],15);
@@ -118,8 +123,8 @@ function renderProfile(){
   if(step===2)h=`<h2>2/3 · Интереси</h2><div class="chips">${Object.keys(CAT).map(c=>`<label><input type="checkbox" name="c" value="${c}" ${d.interests.includes(c)?'checked':''}> ${ICON[c]} ${CAT[c]}</label>`).join('')}</div>`;
   if(step===3)h=`<h2>3/3 · Предпочитания</h2>
    <label>Кога: <select id="pdn"><option value="both">Ден и нощ</option><option value="day">Ден</option><option value="night">Нощ</option></select></label>
-   <label><input type="checkbox" id="pwe" ${d.weekend?'checked':''}> Само уикенди</label>
-   <label><input type="checkbox" id="pfr" ${d.free?'checked':''}> Само безплатни</label>
+   <label><input type="checkbox" id="pwe" ${d.weekend?'checked':''}> Предпочитам уикенди</label>
+   <label><input type="checkbox" id="pfr" ${d.free?'checked':''}> Предпочитам безплатни</label>
    <label>Напомняне: <select id="prm"><option value="1d">1 ден по-рано</option><option value="2h">2 часа по-рано</option></select></label>`;
   el.innerHTML=h+`<div class="row">${step>1?'<button id="pback">Назад</button>':''}<button class="pri" id="pnext">${step<3?'Напред':'Запази'}</button><button id="pskip">Пропусни</button></div>`;
   if(step===3){$('#pdn').value=d.daynight;$('#prm').value=d.remind;}
@@ -139,8 +144,8 @@ document.addEventListener('click',async ev=>{
   if(el=g('[data-v]')){draft=null;step=1;return show(el.dataset.v);}
   if(g('#clr')){Object.assign(F,{q:'',cat:'',per:'all',free:false});$('#q').value='';$('#cat').value='';$('#per').value='all';$('#free').checked=false;return render();}
   if(g('#back'))return show(lastView);
-  if(el=g('[data-rem]')){const on=toggleRem(el.dataset.rem);el.textContent=on?'✓ Напомнянето е включено':'Напомни ми';return render();}
-  if(el=g('[data-ics]')){const e=await getEventById(el.dataset.ics);return downloadICS(e,(getProfile()||{}).remind);}
+  if(el=g('[data-rem]')){const id=el.dataset.rem,on=toggleRem(id);el.textContent=on?'✓ В календара ти':'🔔 Напомни ми';
+    if(on)downloadICS(await getEventById(id),(getProfile()||{}).remind);return render();}
   if(g('#en')){await enableNotif();return renderNotif();}
   if(g('#tst')){await notify('Тестово известие','Известията работят!');return renderNotif();}
   if(g('#sim')){
@@ -154,13 +159,14 @@ document.addEventListener('click',async ev=>{
   if(g('#pback')){collect();step--;return renderProfile();}
   if(g('#pnext')){collect();if(step<3){step++;return renderProfile();}
     saveProfile(draft);draft=null;step=1;return show('foryou');}
-  if(g('#pskip')){draft=null;step=1;return show('list');}
+  if(g('#pskip')){draft=null;step=1;return show('day');}
 });
 ['q','cat','per','free'].forEach(id=>$('#'+id).addEventListener('input',e=>{
   F[id]=id==='free'?e.target.checked:e.target.value;render();}));
 (async()=>{
   $('#cat').innerHTML='<option value="">Всички категории</option>'+Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   try{ALL=await getEvents();}catch{$('#v-list').innerHTML='<p>Не мога да заредя събитията. Отвори сайта през Live Server или GitHub Pages, не като файл.</p>';return;}
+  $('.demo').textContent=isDemo()?'Демо: примерни събития':'Бета версия';
   regSW();
   show('home');
 })();
