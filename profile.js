@@ -1,7 +1,7 @@
 const PKEY='vnd_profile';
 function getProfile(){try{return JSON.parse(localStorage.getItem(PKEY))}catch{return null}}
-function saveProfile(p){localStorage.setItem(PKEY,JSON.stringify(p))}
-function clearProfile(){localStorage.removeItem(PKEY)}
+function saveProfile(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch{}}
+function clearProfile(){try{localStorage.removeItem(PKEY)}catch{}}
 // Точки: категория +3, ден/нощ +1, уикенд +1, безплатно +1
 function scoreEvent(e,p){
   let s=0;const why=[];
